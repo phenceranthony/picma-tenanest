@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { hash } from '@node-rs/argon2';
 import pg from 'pg';
+if (process.env.VERCEL_ENV === 'preview') { console.log('preview: migrations skipped'); process.exit(0); }
 const url = process.env.DATABASE_URL_UNPOOLED;
 if (!url) throw new Error('DATABASE_URL_UNPOOLED is not set');
 const db = new pg.Client({ connectionString: url });

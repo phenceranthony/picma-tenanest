@@ -12,3 +12,15 @@ export async function asLandlord<T>(landlordId: string, fn: (db: pg.PoolClient) 
     return out;
   } catch (e) { await db.query('ROLLBACK'); throw e; } finally { db.release(); }
 }
+
+/** Platform data. Call only after requireAdmin(). */
+export async function asAdmin<T>(fn: (db: pg.PoolClient) => Promise<T>) {
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    await db.query("SET LOCAL app.admin = 'on'");
+    const out = await fn(db);
+    await db.query('COMMIT');
+    return out;
+  } catch (e) { await db.query('ROLLBACK'); throw e; } finally { db.release(); }
+}
