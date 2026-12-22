@@ -9,7 +9,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   }
   return (
     <main>
-      <h1>PICMA TenaNest</h1>
+      <img className="logo" src="/logo.png" alt="PICMA TenaNest" />
+      <h1>Sign in</h1>
       {failed && <p role="alert">Sign-in failed. Check your details, or wait 15 minutes after many tries.</p>}
       <form action={login}>
         <label>Email<input name="email" type="email" autoComplete="username" required /></label>
