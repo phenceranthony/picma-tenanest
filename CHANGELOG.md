@@ -7,3 +7,4 @@
 - Vertical-tower 3D theme (CSS 3D, reduced-motion fallback) and public landing page.
 - Step 1C landlord workspace; photo background.
 - Step 1D: marketing pages, demo, dashboard design, editable site and themes.
+- Step 2A: tenants and leases.

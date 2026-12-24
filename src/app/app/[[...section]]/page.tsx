@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
 import Shell from '@/components/Shell';
+import { NAV } from '@/lib/workspace';
 import { put } from '@vercel/blob';
 import { addStaff, requireUser, signOut } from '@/lib/auth';
 import { asLandlord, pool } from '@/lib/db';
@@ -113,7 +114,7 @@ export default async function Workspace({ params, searchParams }: { params: Prom
   ));
   return (
     <Shell active={section ? `/app/${section}` : '/app'} user={u.email} search="/app/units" cta={canWrite ? ['/app/properties', 'Add Property'] : undefined}
-      nav={[['/app', 'Dashboard'], ...PAGES.map((p): [string, string] => [`/app/${p}`, title(p)]), ['/account', 'My account']]}>
+      nav={NAV}>
       {section && <h1>{title(section)}</h1>}
       {q.saved && <p role="status">Saved.</p>}
       {q.failed && <p role="alert">Not saved. Check the values. Files must be JPG, PNG, WEBP or PDF up to 4 MB.</p>}

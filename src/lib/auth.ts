@@ -71,3 +71,14 @@ export async function addStaff(email: string, password: string, role: string) {
   if (password.length < 12) return false;
   try { await pool.query('SELECT add_staff($1,$2,$3,$4)', [await token(), email.trim().toLowerCase(), await argon(password), role]); return true; } catch { return false; }
 }
+
+export async function inviteTenant(tenantId: string, password: string) {
+  await requireUser();
+  if (password.length < 12 || password.length > 200) return false;
+  try { await pool.query('SELECT invite_tenant($1,$2,$3)', [await token(), tenantId, await argon(password)]); return true; } catch { return false; }
+}
+export async function myLeases() { await requireUser(); return (await pool.query('SELECT * FROM tenant_leases($1)', [await token()])).rows; }
+export async function signLease(id: string, name: string) {
+  await requireUser();
+  return !!(await pool.query('SELECT tenant_sign($1,$2,$3) ok', [await token(), id, name.trim().slice(0, 100)])).rows[0].ok;
+}
