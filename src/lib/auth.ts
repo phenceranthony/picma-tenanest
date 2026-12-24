@@ -57,3 +57,17 @@ export async function disableTotp(password: string) {
   await pool.query('SELECT account_totp($1,NULL)', [await token()]);
   return true;
 }
+
+const argon = (p: string) => hash(p, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
+export async function register(v: string[], password: string) {
+  const email = v[2].toLowerCase();
+  if (password.length < 12 || password.length > 200 || !v[0] || !/^\S+@\S+\.\S+$/.test(email)) return false;
+  if (Number((await pool.query('SELECT auth_attempt($1) n', [email])).rows[0].n) > 5) return false;
+  v[2] = email;
+  try { await pool.query('SELECT register_landlord($1,$2,$3,$4,$5,$6,$7,$8)', [...v, await argon(password)]); return true; } catch { return false; }
+}
+export async function addStaff(email: string, password: string, role: string) {
+  await requireUser();
+  if (password.length < 12) return false;
+  try { await pool.query('SELECT add_staff($1,$2,$3,$4)', [await token(), email.trim().toLowerCase(), await argon(password), role]); return true; } catch { return false; }
+}

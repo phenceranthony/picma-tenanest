@@ -27,7 +27,7 @@ export default async function Home() {
       </div></section>
       <section id="residence"><div className="panel">
         <h2>Every unit, floor by floor</h2>
-        <p>Coming soon: properties, buildings and units, leases, rent and utility billing, repairs, and floor plans you can click.</p>
+        <p>Manage properties, buildings and units today. Coming soon: leases, rent and utility billing, repairs, and floor plans you can click.</p>
       </div></section>
       <section id="penthouse"><div className="panel">
         <h2>Choose your plan</h2>
@@ -40,8 +40,7 @@ export default async function Home() {
             <small>Up to {p.max_units} units</small>
           </label>
         ))}</div>
-        <p>Online registration is coming soon.</p>
-        <Link className="cta" href="/login">Sign in</Link>
+        <Link className="cta" href="/register">Register as a landlord</Link>
       </div></section>
     </Tower>
   );

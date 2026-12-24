@@ -1,6 +1,6 @@
 # Progress
-Done: Steps 1A and 1B (Super Admin, password change, optional two-factor).
-Not yet: password reset, landlord registration and workspace (1C), feature switches enforced in the landlord app (1C), custom fields shown on records (1C).
+Done: 1A, 1B, 1C (registration, workspace, records, uploads, team, tenant placeholder), tower theme.
+Not yet: password reset, custom fields on records, feature switches, full marketing pages and demo (1D).
 Decisions: Neon; app connects as tenanest_app; own authentication, not Neon Auth.
-Next: Step 1C.
+Next: Step 1D.
 Preview: proposed long-lived Neon branch `preview` with its own APP_DATABASE_URL and DATABASE_URL_UNPOOLED.
