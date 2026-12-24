@@ -17,19 +17,20 @@ export default function Tower({ children }: { children: React.ReactNode }) {
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-      const x = p * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(x));
-      const t = (x - i) ** 2 * (3 - 2 * (x - i));
+      const tops = STOPS.map((st) => document.getElementById(st.id)?.offsetTop ?? 0);
+      let i = 0;
+      while (i < STOPS.length - 2 && scrollY >= tops[i + 1]) i++;
+      const u = Math.min(1, Math.max(0, (scrollY - tops[i]) / Math.max(1, tops[i + 1] - tops[i])));
+      const t = u * u * (3 - 2 * u);
       const mix = (k: 's' | 'y') => STOPS[i][k] + (STOPS[i + 1][k] - STOPS[i][k]) * t;
-      root.current?.style.setProperty('--p', String(p));
+      root.current?.style.setProperty('--p', String((i + u) / (STOPS.length - 1)));
       const el = photo.current;
       if (el) {
         el.style.objectPosition = `65% ${still.matches ? 28 : mix('y')}%`;
         el.style.transform = still.matches ? '' : `scale(${mix('s')})`;
         el.style.transformOrigin = `65% ${mix('y')}%`;
       }
-      setAt(Math.round(x));
+      setAt(Math.round(i + u));
     };
     const ask = () => { frame ||= requestAnimationFrame(draw); };
     draw();
@@ -39,7 +40,7 @@ export default function Tower({ children }: { children: React.ReactNode }) {
   return (
     <div ref={root} className="experience">
       <div className="stage" aria-hidden="true">
-        <img ref={photo} className="photo" src="/towers.jpg" alt="" />
+        <img ref={photo} className="photo" src="/media/tower" alt="" />
         <div className="sky" />
       </div>
       <div className="hud" aria-hidden="true"><strong>{STOPS[at].floor}</strong><span>{STOPS[at].label}</span></div>

@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
+import Shell from '@/components/Shell';
 import { put } from '@vercel/blob';
 import { addStaff, requireUser, signOut } from '@/lib/auth';
 import { asLandlord, pool } from '@/lib/db';
@@ -98,7 +99,9 @@ export default async function Workspace({ params, searchParams }: { params: Prom
       rows: await all(`SELECT (SELECT count(*) FROM properties WHERE NOT archived)::int "Properties", (SELECT count(*) FROM buildings WHERE NOT archived)::int "Buildings",
         count(*)::int "Units", count(*) FILTER (WHERE status='occupied')::int "Occupied", count(*) FILTER (WHERE status='vacant')::int "Vacant",
         coalesce(round(100.0*count(*) FILTER (WHERE status='occupied')/nullif(count(*),0)),0)||'%' "Occupancy" FROM units WHERE NOT archived`),
-      docs: await all('SELECT id, at, action FROM audit_log ORDER BY id DESC LIMIT 10'),
+      docs: await all('SELECT id, at, action FROM audit_log ORDER BY id DESC LIMIT 8'),
+      parents: await all(`SELECT p.id, p.name, count(u.id)::int units, count(u.id) FILTER (WHERE u.status='occupied')::int occupied FROM properties p
+        LEFT JOIN buildings b ON b.property_id=p.id AND NOT b.archived LEFT JOIN units u ON u.building_id=b.id AND NOT u.archived WHERE NOT p.archived GROUP BY p.id, p.name ORDER BY units DESC LIMIT 6`),
     };
   });
   const fields = (row: Record<string, unknown>) => conf!.fields.map(([c, label, k]) => (
@@ -109,19 +112,29 @@ export default async function Workspace({ params, searchParams }: { params: Prom
     </label>
   ));
   return (
-    <main className="wide">
-      <img className="logo small" src="/logo.png" alt="PICMA TenaNest" />
-      <nav><Link href="/app">Dashboard</Link>{PAGES.map((p) => <Link key={p} href={`/app/${p}`}>{title(p)}</Link>)}<Link href="/account">My account</Link></nav>
-      <h1>{title(section || 'dashboard')}</h1>
+    <Shell active={section ? `/app/${section}` : '/app'} user={u.email} search="/app/units" cta={canWrite ? ['/app/properties', 'Add Property'] : undefined}
+      nav={[['/app', 'Dashboard'], ...PAGES.map((p): [string, string] => [`/app/${p}`, title(p)]), ['/account', 'My account']]}>
+      {section && <h1>{title(section)}</h1>}
       {q.saved && <p role="status">Saved.</p>}
       {q.failed && <p role="alert">Not saved. Check the values. Files must be JPG, PNG, WEBP or PDF up to 4 MB.</p>}
       {q.denied && <p role="alert">Your role can view but not change records.</p>}
       {!section && <>
-        {news.map((n) => <p key={n.id}><strong>Notice:</strong> {n.message}</p>)}
-        <dl>{Object.entries(data.rows[0]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>)}</dl>
-        {canWrite && <p><Link className="cta" href="/app/properties">Add a property</Link> <Link className="cta" href="/app/units">Add a unit</Link></p>}
-        <h2>Recent activity</h2>
-        {data.docs!.length === 0 ? <p>Nothing yet. Start by adding a property.</p> : <ul>{data.docs!.map((a) => <li key={a.id}>{a.at.toISOString().slice(0, 10)}: {a.action}</li>)}</ul>}
+        <div className="hero">
+          <div><h1>Welcome back</h1><p>Overview of your property portfolio</p><p>{new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'Africa/Kampala' }).format(new Date())}</p></div>
+          {canWrite && <Link className="btn-light" href="/app/units">+ Add New Unit</Link>}
+        </div>
+        {news.map((n) => <p className="card" key={n.id}><strong>Notice:</strong> {n.message}</p>)}
+        <div className="stats">{Object.entries(data.rows[0]).map(([k, v]) => <div className="card" key={k}><span>{k}</span><strong>{String(v)}</strong>
+          {k === 'Occupancy' && <i className="donut" style={{ ['--v' as string]: String(v) }} />}</div>)}</div>
+        <div className="split">
+          <div className="card"><h2>Property portfolio</h2>
+            {data.parents!.length === 0 && <p>Add your first property to see it here.</p>}
+            {data.parents!.map((p) => <p key={p.id}><strong>{p.name}</strong> {p.occupied} of {p.units} units occupied<progress max={p.units || 1} value={p.occupied} /></p>)}
+          </div>
+          <div className="card"><h2>Recent activity</h2>
+            {data.docs!.length === 0 ? <p>Nothing yet.</p> : <ul className="timeline">{data.docs!.map((a) => <li key={a.id}>{a.action}<small>{a.at.toISOString().slice(0, 10)}</small></li>)}</ul>}
+          </div>
+        </div>
       </>}
       {conf && <>
         <form className="row"><label>Search<input name="q" defaultValue={q.q} /></label><button>Search</button></form>
@@ -143,6 +156,6 @@ export default async function Workspace({ params, searchParams }: { params: Prom
       </>}
       {section === 'profile' && <form className="row" action={profile}>{Object.entries(data.rows[0]).map(([k, v]) => <label key={k}>{title(k.replace('_', ' '))}<input name={k} defaultValue={String(v)} /></label>)}{u.role === 'landlord' && <button>Save</button>}</form>}
       <form action={logout}><button>Sign out</button></form>
-    </main>
+    </Shell>
   );
 }
