@@ -85,3 +85,28 @@ footer{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:1rem;justify-
 .experience section.more{display:block}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;max-width:56rem}
 @media(max-width:800px){.shell{grid-template-columns:1fr}.shell nav{flex-direction:row;overflow-x:auto;white-space:nowrap}.split{grid-template-columns:1fr}.who{display:none}}
+
+/* ---- public pages in the dashboard style ---- */
+.topbar{background:var(--sidebar);color:#fff;border-bottom:1px solid #ffffff22;padding:.5rem clamp(.75rem,4vw,3rem)}
+.topbar nav{flex-direction:row;align-items:center;gap:1.25rem}
+.topbar a{color:#fff;font-weight:600}
+.cta,.topbar a.cta,a.cta,button{border:0;border-radius:8px;background:var(--gold);color:#14100a;font-weight:600}
+.shell nav button,.shell nav [aria-current]{color:var(--gold)}.shell nav button:not([aria-current]){color:#fff;background:none}
+button.card{background:var(--card);color:var(--ink)}
+input,select,textarea{border:1px solid #8886;border-radius:8px}
+main{border:1px solid #8884;border-top:4px solid var(--gold);border-radius:12px;box-shadow:0 18px 40px -24px #0009}
+.panel{background:var(--card);border:1px solid #8884;border-radius:12px;box-shadow:0 18px 40px -20px #000a}
+.panel h2{margin-top:0}
+.wide-panel{max-width:36rem}
+#exterior .panel{max-width:36rem;padding:2rem;color:#fff;background:linear-gradient(135deg,var(--sidebar),color-mix(in srgb,var(--sidebar) 82%,transparent))}
+#exterior h1{font-size:clamp(2rem,5vw,3.25rem);line-height:1.1;margin:.5rem 0 1rem}
+#exterior .logo{max-width:14rem;padding:.5rem;border-radius:8px}
+#exterior .cta{margin:0 .5rem .5rem 0}
+.tiles{counter-reset:tile;max-width:68rem;margin:0 auto}
+.tiles .panel{counter-increment:tile;max-width:none}
+.tiles .panel::before{content:counter(tile,decimal-leading-zero);display:inline-block;margin-bottom:.75rem;padding:.25rem .6rem;border-radius:8px;background:var(--sidebar);color:var(--gold);font-weight:700}
+.sky{background:linear-gradient(90deg,color-mix(in srgb,var(--sidebar) 70%,transparent),transparent 75%);box-shadow:none}
+.hud,.rail a{border-radius:8px}
+.plans label{border-radius:8px;border-color:#8884}
+@media(max-width:700px){.topbar nav a:not(.cta):not([href="/login"]){display:none}#exterior h1{font-size:2rem}}
+.wide-panel{width:min(36rem,100%)}.wide-panel .stats{grid-template-columns:repeat(2,1fr)}.wide-panel .card{margin:0 0 .75rem}
